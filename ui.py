@@ -56,11 +56,22 @@ def esc(s) -> str:
     return html.escape(str(s))
 
 
-def page_header(title: str, right=None):
-    """Top bar: page title on the left, optional controls + '＋ New Chat' on the right."""
+def _segment_tag(page: str | None) -> str:
+    """Speaker tag next to the page title: their initials, the section topic and their name."""
+    from agenda import initials, segment_of
+    s = segment_of(page) if page else None
+    if not s:
+        return ''
+    return (f"<span class='seg-tag {s['tint']}'><span class='seg-av'>{initials(s['who'])}</span>"
+            f"{esc(s['title'])}<span class='seg-who'>{esc(s['who'])}</span></span>")
+
+
+def page_header(title: str, right=None, page: str | None = None):
+    """Top bar: page title (+ speaker tag) on the left, optional controls + '＋ New Chat' on the right."""
     from state import new_chat
     with st.container(horizontal=True, key='page_header', vertical_alignment='center'):
-        st.markdown(f"<p class='page-title'>{esc(title.upper())}</p>", unsafe_allow_html=True)
+        st.markdown(f"<p class='page-title'>{esc(title.upper())}{_segment_tag(page)}</p>",
+                    unsafe_allow_html=True)
         st.space('stretch')
         if right:
             right()
@@ -72,6 +83,45 @@ def page_header(title: str, right=None):
 def page_head(title: str, intro: str = ''):
     st.markdown(f"<div class='page-head'><h1>{esc(title)}</h1>"
                 + (f"<p>{intro}</p>" if intro else '') + "</div>", unsafe_allow_html=True)
+
+
+def model_page(title: str, heading: str, intro: str, page: str):
+    """Header for the pages built on the clustered market data; returns the model."""
+    from state import get_model
+    page_header(title, page=page)
+    page_head(heading, intro)
+    model = get_model()
+    if model.failed:
+        st.warning(f"No Yahoo data for: {', '.join(model.failed)}. They are left out of the analysis.",
+                   icon=':material/warning:')
+    return model
+
+
+def next_up(page: str):
+    """Hand-off card at the bottom of a page: the next page of the walkthrough and who presents it."""
+    from agenda import PAGES, initials, next_page, segment_of
+    nxt = next_page(page)
+    if not nxt:
+        target, label = 'views/overview.py', 'Back to the overview'
+        line = ("<span class='next-k'>End of the walkthrough</span>"
+                "<span class='next-t'>Thank you. Questions?</span>")
+        av = ''
+    else:
+        target, label = nxt, f'Open {PAGES[nxt][0]}'
+        here, there = segment_of(page), segment_of(nxt)
+        if here is there:
+            line = (f"<span class='next-k'>Next</span>"
+                    f"<span class='next-t'>{esc(PAGES[nxt][0])}</span>")
+            av = ''
+        else:
+            line = (f"<span class='next-k'>Up next · {esc(there['who'])}</span>"
+                    f"<span class='next-t'>{esc(there['title'])}</span>")
+            av = f"<span class='next-av {there['tint']}'>{initials(there['who'])}</span>"
+    with st.container(key='next_up', horizontal=True, vertical_alignment='center'):
+        st.markdown(f"<div class='next-line'>{av}<div>{line}</div></div>", unsafe_allow_html=True)
+        st.space('stretch')
+        if st.button(label, icon=':material/arrow_forward:', key='next_up_btn', type='primary'):
+            st.switch_page(target)
 
 
 @contextmanager

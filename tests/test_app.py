@@ -28,25 +28,42 @@ def _app() -> AppTest:
     return at
 
 
+def _chat() -> AppTest:
+    at = _app()                        # the app opens on the Overview page
+    at.switch_page('views/chat.py').run()
+    _assert_ok(at)
+    return at
+
+
 def _assert_ok(at: AppTest):
     assert not at.exception, [e.value for e in at.exception]
     assert not at.error, [e.value for e in at.error]
 
 
+def test_agenda_covers_every_page():
+    """Each page is in exactly one place (a speaker's section or 'More') and exists on disk."""
+    import agenda
+    placed = agenda.ORDER + agenda.MORE
+    assert sorted(placed) == sorted(agenda.PAGES) and len(set(placed)) == len(placed)
+    assert all((ROOT / p).exists() for p in agenda.PAGES)
+    assert len(agenda.SEGMENTS) == len(agenda.TEAM) == 5
+    assert agenda.next_page('views/overview.py') == 'views/chat.py'
+    assert agenda.next_page(agenda.ORDER[-1]) is None
+
+
 def test_pages_render():
+    import agenda
     at = _app()
-    for page in ('views/portfolio.py', 'views/analytics.py', 'views/stock.py', 'views/history.py',
-                 'views/about.py'):
+    for page in agenda.PAGES:
         at.switch_page(page).run()
         _assert_ok(at)
-    at.switch_page('views/analytics.py').run()
-    for view in ('Long / Short', 'Backtest'):
-        at.segmented_control(key='analytics_view').set_value(view).run()
-        _assert_ok(at)
+    at.switch_page('views/backtests.py').run()
+    at.segmented_control(key='bt_mode').set_value('Moving-average crossover').run()
+    _assert_ok(at)
 
 
 def test_chat_answers():
-    at = _app()
+    at = _chat()
     for q in QUESTIONS:
         at.chat_input[0].set_value(q).run()
         _assert_ok(at)
@@ -59,8 +76,7 @@ def test_chat_answers():
 
 def test_clustering_default_has_real_lists():
     at = _app()
-    at.switch_page('views/analytics.py').run()
-    at.segmented_control(key='analytics_view').set_value('Long / Short').run()
+    at.switch_page('views/long_short.py').run()
     _assert_ok(at)
     from lynch_core import DOW30, fetch_data, run_clustering
     data, _ = fetch_data(DOW30)
@@ -96,7 +112,7 @@ def test_peg_tie_break():
 
 def test_chat_cards_and_portfolio_commands():
     """Answers about stocks carry live cards; 'add/remove X' changes the portfolio."""
-    at = _app()
+    at = _chat()
     at.chat_input[0].set_value('add COST to my portfolio').run()
     _assert_ok(at)
     assert 'COST' in at.session_state['selected']
@@ -109,6 +125,29 @@ def test_chat_cards_and_portfolio_commands():
     at.chat_input[0].set_value('remove COST from my portfolio').run()
     _assert_ok(at)
     assert 'COST' not in at.session_state['selected']
+
+
+def test_gallery_questions_route():
+    """Every question in the chat's gallery gets the card its category promises."""
+    from chat_widgets import _ADD, _REMOVE, _RESET, GALLERY, detect_attachments
+    from chatbot import LynchBot
+    from lynch_core import DOW30, fetch_data, run_clustering
+    data, _ = fetch_data(DOW30)
+    bot = LynchBot(data, run_clustering(data, k='auto', space='scores', fill='median',
+                                        include_valuation=True), {})
+    expect = {'ideas': None, 'stock': 'stock', 'compare': 'compare', 'picks': 'picks',
+              'backtest': 'backtest'}
+    for g in GALLERY:
+        for q in g['questions']:
+            if g['key'] == 'portfolio':
+                assert any(r.match(q) for r in (_ADD, _REMOVE, _RESET)), q
+                continue
+            tickers = bot._find_tickers(q)
+            kinds = [a['type'] for a in detect_attachments(q, tickers)]
+            if g['key'] == 'ideas':
+                assert not tickers and not kinds, (q, tickers, kinds)
+            elif q != 'Which stocks have the lowest PEG?':      # a ranking: text answer only
+                assert kinds and kinds[0] == expect[g['key']], (q, tickers, kinds)
 
 
 def test_intent_detection_offline():
@@ -137,7 +176,8 @@ def test_lynch_checklist_offline():
 
 if __name__ == '__main__':
     for fn in (test_peg_tie_break, test_intent_detection_offline, test_lynch_checklist_offline,
-               test_pages_render, test_chat_answers, test_clustering_default_has_real_lists,
+               test_agenda_covers_every_page, test_gallery_questions_route, test_pages_render,
+               test_chat_answers, test_clustering_default_has_real_lists,
                test_chat_cards_and_portfolio_commands):
         fn()
         print('ok', fn.__name__)

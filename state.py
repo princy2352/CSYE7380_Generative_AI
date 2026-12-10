@@ -17,8 +17,7 @@ from rag import EMBED_MODEL, GROQ_MODELS, FlanT5, RagEngine, groq_chat_models, m
 ENGINES = ['Groq', 'FLAN-T5 (local)', 'Retrieval only']
 PRESETS = ['Improved', 'Original notebook']
 PERSIST = ('selected', 'engine', 'groq_model', 'embed_model', 'top_k', 'groq_key_input', 'preset',
-           'k_mode', 'k_manual', 'space', 'fill', 'include_val', 'rule', 'analytics_view',
-           'drill_ticker')
+           'k_mode', 'k_manual', 'space', 'fill', 'include_val', 'rule', 'drill_ticker')
 
 ss = st.session_state
 

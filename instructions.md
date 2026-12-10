@@ -232,7 +232,9 @@ question ─► LynchRetriever (LangChain BaseRetriever)
 ```
 PeterLynch_App/
 ├── app.py                 # entry point: page config, theme CSS, sidebar, st.navigation
-├── views/                 # chat.py, portfolio.py, analytics.py, stock.py, history.py, about.py
+├── agenda.py              # presentation plan: speakers, topics, page order
+├── views/                 # overview, chat, how_it_works, portfolio, fundamentals, long_short,
+│                          # backtests, stock, history, about
 ├── chat_widgets.py        # live cards in chat answers, portfolio commands, ticker tape
 ├── ui.py                  # header, hero, cards, stat tiles, badges, Plotly template
 ├── rag.py                 # LangChain pipeline (retriever, chain, evaluation)
@@ -278,6 +280,25 @@ Aimed at the guideline "integrate the stock trading / investment strategies into
   - market-cap treemap and Lynch-category donut on Portfolio
   - percentile heatmap on Fundamentals
   - dot-grid background, gradient accents and hover motion
+
+### 7c. Presentation layout (your request: one part per team member, little content change)
+The analysis itself is unchanged; pages were split or added so each speaker has their own part:
+- **Sidebar sections, one per speaker** (`agenda.py` holds the names, topics and order):
+  - Priyesh Modi, *Overview*: new **Overview** page
+  - Princy Patel, *The chat-bot*: **Chat with Lynch** and new **How the chat-bot works** page
+  - Prajwal Prakash, *Stocks & fundamentals*: **Portfolio** and **Fundamentals**
+  - Rajatkumar Puli, *Long / Short strategy*: **Long / Short screen**
+  - Jingyao Yuan, *Backtest & stock drill*: **Backtest** and **Stock drill**
+  - More: History, About & team (not presented)
+- **Analytics split into three pages** (Fundamentals, Long / Short screen, Backtest); the code moved
+  over unchanged, the segmented toggle is gone.
+- **Overview** (opens first): hero with key numbers, the team, the brief → feature → page table and
+  a two-lane diagram of Part I and Part II.
+- **Chat:** the four starter cards became a six-card **question gallery**; under a conversation the
+  same questions sit in a *Questions to try* panel.
+- **How the chat-bot works:** the RAG pipeline, *Try the retriever*, the three engines, and the
+  evaluation moved here from About.
+- **Every page** shows the speaker's name and topic in the header and ends with an **Up next** card.
 
 ## 8. How you'll run it
 

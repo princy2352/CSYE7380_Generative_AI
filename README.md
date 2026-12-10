@@ -47,14 +47,34 @@ Get a free key at [console.groq.com](https://console.groq.com) and do one of the
 The key is never written into the code. Without a key the app starts on the local FLAN-T5 engine.
 
 ## Pages
+The sidebar is grouped by speaker (see [Presenting](#presenting)).
+
 | Page | What it does |
 |---|---|
-| **Chat with Lynch** | The RAG chat-bot. The welcome screen has a live ticker tape of your stocks, four starter cards and three "today in your portfolio" cards (top Long pick, cheapest PEG, today's movers). Every answer has a coloured badge naming its source type, live cards for the stocks it mentions (see below) and a *Sources* panel with the retrieved documents and their scores. The engine menu (top right) picks the engine, the Groq model, the embedding model and top-k. |
+| **Overview** | Opening page. A hero with the key numbers, every requirement of the brief next to the feature and page that meets it, a two-lane diagram of how Part I and Part II fit together, and the team, each with their topic and pages. |
+| **Chat with Lynch** | The RAG chat-bot. The welcome screen has a live ticker tape of your stocks, a **question gallery** (six cards: Lynch's ideas, one stock, compare & rank, Long/Short picks, backtest, portfolio commands; click a question to ask it) and three "today in your portfolio" cards (top Long pick, cheapest PEG, today's movers). Under a conversation the same questions sit in a *Questions to try* panel. Every answer has a coloured badge naming its source type, live cards for the stocks it mentions (see below) and a *Sources* panel with the retrieved documents and their scores. The engine menu (top right) picks the engine, the Groq model, the embedding model and top-k. |
+| **How the chat-bot works** | Part I explained: the five-step RAG pipeline, what is in the index, **Try the retriever** (type a question and see the documents the chat-bot would read, with cosine, BM25 boost and final score, the 0.30 threshold and the exact prompt the LLM receives), the three answer engines and the retrieval evaluation (*Run evaluation*). |
 | **Portfolio** | The Dow 30 is the default. Add any Yahoo ticker, remove stocks, upload a CSV/TXT list, or *Reset to Dow 30*. A market-cap treemap coloured by K-Means signal and a donut of Lynch's categories summarise the portfolio. |
-| **Analytics** | Three views. **Fundamentals**: ratio table, CSV download, a percentile heatmap of ten key ratios, a ratio bar chart, glossary and the raw notebook `fin_data_df`. **Long / Short**: the K-Means screen. **Backtest**: the Lynch portfolio and an SMA crossover. |
+| **Fundamentals** | Ratio table, CSV download, a percentile heatmap of ten key ratios, a ratio bar chart, glossary and the raw notebook `fin_data_df`. |
+| **Long / Short screen** | The K-Means screen: value-quality scatter, Long and Short lists, cluster profiles, silhouette by k, the PEG tie-break note and *Model settings*. |
+| **Backtest** | The Lynch Long/Short portfolios against DIA/SPY/QQQ, and an SMA crossover on one stock. |
 | **Stock drill** | Lynch's "two-minute drill" for one stock: signal, category and a score ring; price with 50/200-day averages; an 8-point **Lynch checklist** (PEG, earnings growth, debt, net cash, free cash flow, P/E and margin vs the portfolio, dividend for slow growers and stalwarts) with pass / warn / fail; a percentile radar against the portfolio; key numbers; same-cluster peers; and buttons that ask the chat-bot about the stock. |
-| **History** | Every chat is saved in `data/history/` on this computer, and you can search, reopen or delete it. The sidebar also lists recent chats. |
-| **About** | How the app works, a button that runs the retrieval evaluation live, the tech stack and the team. |
+| **History** | Every chat is saved in `data/history/` on this computer, and you can search, reopen or delete it. The sidebar also lists the five most recent chats. |
+| **About & team** | Under *More*, not part of the walkthrough: how the app works in writing, the tech stack, the team and the disclaimer. |
+
+## Presenting
+The sidebar is grouped into one section per speaker. Each page header shows the speaker's name
+and topic, and an **Up next** card at the bottom of each page hands over to the next page.
+
+| Speaker | Topic | Pages | What to show |
+|---|---|---|---|
+| Priyesh Modi | Overview | Overview | The brief and how we met it, how Part I and Part II fit together, the team |
+| Princy Patel | The chat-bot | Chat with Lynch, How the chat-bot works | The question gallery live (one question from each card), then the RAG pipeline, *Try the retriever*, the three engines and *Run evaluation* |
+| Prajwal Prakash | Stocks & fundamentals | Portfolio, Fundamentals | The Dow 30 default, adding/removing stocks, treemap and categories, then the ratio table and heatmap |
+| Rajatkumar Puli | Long / Short strategy | Long / Short screen | The value-quality scatter, auto-k by silhouette, the PEG tie-break, notebook vs improved *Model settings* |
+| Jingyao Yuan | Backtest & stock drill | Backtest, Stock drill | Long vs Short vs DIA and the SMA contrast, then a two-minute drill and Lynch checklist on one stock |
+
+Names, topics and the page order live in `SEGMENTS` in `agenda.py`.
 
 ## Part II inside the chat
 The guidelines ask to integrate the investment strategies into the chat-bot UI, so answers carry
@@ -118,7 +138,7 @@ context and to cite sources as [n]. It keeps the last two turns as memory.
 If Groq fails (network or quota), the app shows the best-matching source and says so. If no
 document reaches a cosine similarity of 0.30, it says it doesn't know rather than guessing.
 
-### Evaluation (About page → *Run evaluation*)
+### Evaluation (How the chat-bot works → *Run evaluation*)
 *A. Team dataset.* A stratified 10% of the pairs (200 questions, seed 42) is held out of the
 index. Each held-out question retrieves the closest pair from the other 1,800, so the score
 measures answers to questions the index has not seen.
@@ -157,7 +177,7 @@ The BM25 weight was tuned on this same set, so the hybrid number is slightly opt
     the next day, so there is no look-ahead.
 
 ## Clustering
-Analytics → Long / Short → *Model settings* offers two presets.
+Long / Short screen → *Model settings* offers two presets.
 
 **Original notebook** reproduces the assignment code:
 - NaN filled with 0
@@ -193,9 +213,10 @@ cluster on all fundamentals, or switch back to the notebook's rule.
 | File | Content |
 |---|---|
 | `app.py` | Entry point: page config, theme CSS, logo, sidebar (chat search, recent chats, portfolio summary) and navigation |
-| `views/` | One file per page: `chat.py`, `portfolio.py`, `analytics.py`, `stock.py` (Stock drill), `history.py`, `about.py` |
-| `chat_widgets.py` | Live cards in chat answers, portfolio commands, ticker tape and "today in your portfolio" cards |
-| `ui.py` | Shared UI pieces: page header, cards, stat tiles, chips, Plotly theme |
+| `agenda.py` | The presentation plan: speakers, their topics and pages, page order, sidebar sections |
+| `views/` | One file per page: `overview.py`, `chat.py`, `how_it_works.py`, `portfolio.py`, `fundamentals.py`, `long_short.py`, `backtests.py`, `stock.py` (Stock drill), `history.py`, `about.py` |
+| `chat_widgets.py` | Live cards in chat answers, portfolio commands, the question gallery, ticker tape and "today in your portfolio" cards |
+| `ui.py` | Shared UI pieces: page header with speaker tag, *Up next* card, cards, stat tiles, chips, Plotly theme |
 | `state.py` | Session defaults, cached data loading, clustering, RAG engine and LLM selection |
 | `rag.py` | LangChain RAG: documents, embeddings, FAISS store, `LynchRetriever`, Groq / FLAN-T5, prompts, evaluation |
 | `lynch_core.py` | Yahoo fundamentals, Lynch metrics, the Lynch checklist, K-Means clustering with auto-k and the PEG tie-break |
@@ -206,7 +227,7 @@ cluster on all fundamentals, or switch back to the notebook's rule.
 | `.streamlit/config.toml` | Streamlit theme: colours, Inter font, sizes |
 | `.streamlit/secrets.toml.example` | Template for your Groq key |
 | `knowledge/` | Team dataset (`Peter_Lynch_2000_QA.csv`, `Peter_Lynch_2000_Source_Index.csv`), app guide (`lynch_qa.json`), test questions (`eval_questions.json`) |
-| `tests/test_app.py` | Headless smoke test: every page renders, the chat answers, clustering gives non-empty lists, chat cards and portfolio commands work; plus offline tests of the PEG tie-break and the Lynch checklist |
+| `tests/test_app.py` | Headless smoke test: every page renders, the chat answers, clustering gives non-empty lists, chat cards and portfolio commands work, every gallery question gets its card, the agenda covers every page; plus offline tests of the PEG tie-break and the Lynch checklist |
 | `PeterLynch_Assignment.ipynb` | The original assignment notebook |
 
 ## Tests

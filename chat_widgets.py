@@ -6,6 +6,7 @@ The chat-bot's text comes from the RAG chain; these widgets add the live numbers
 - "which stocks should I long?" gets the current Long / Short lists;
 - "how did the picks perform?" gets a 1-year mini backtest against the Dow ETF;
 - "add TSLA to my portfolio" / "remove BA from my portfolio" change the portfolio directly.
+It also holds the question gallery shown on the chat page.
 """
 from __future__ import annotations
 
@@ -168,8 +169,7 @@ def _compare_card(i: int, tickers: list[str], model):
 
 
 def _go_analytics(view: str):
-    ss.analytics_view = view
-    st.switch_page('views/analytics.py')
+    st.switch_page({'Long / Short': 'views/long_short.py', 'Backtest': 'views/backtests.py'}[view])
 
 
 def _picks_card(i: int, model):
@@ -301,3 +301,62 @@ def pulse_cards(model) -> list[dict]:
         cards.append(dict(key='move', tag="Today's movers", big=f"{best} {q.loc[best, 'day'] * 100:+.1f}%",
                           sub=f"Weakest: {worst} {q.loc[worst, 'day'] * 100:+.1f}%", ticker=best))
     return cards
+
+
+# --------------------------------------------------------------------------- #
+# Question gallery: one card per kind of question the chat-bot handles
+# --------------------------------------------------------------------------- #
+GALLERY = [
+    dict(key='ideas', tint='orange', icon='📖', title="Lynch's ideas", tag='Books · RAG',
+         desc='Answered from our 2,000 Q&A pairs, with sources.',
+         questions=['What is growth at a reasonable price?',
+                    'The market fell 20% this month, what should I do?',
+                    'Why is a boring company name a good sign?']),
+    dict(key='stock', tint='green', icon='🔎', title='One stock', tag='Stock card',
+         desc='Live ratios, checklist score and a 1-year sparkline.',
+         questions=['Tell me about NVDA', "Is KO a good buy by Lynch's standards?",
+                    'How much debt does BA have?']),
+    dict(key='compare', tint='blue', icon='⚖️', title='Compare & rank', tag='Chart',
+         desc='Side-by-side ratios and one-year performance.',
+         questions=['Compare KO vs PG. Which would Lynch prefer?',
+                    'Compare AAPL, MSFT and NVDA on PEG and growth',
+                    'Which stocks have the lowest PEG?']),
+    dict(key='picks', tint='purple', icon='🎯', title='Long / Short picks', tag='K-Means',
+         desc="Today's screen on your portfolio.",
+         questions=['Which stocks should I long?', 'What are the current short picks?',
+                    'How did you pick the long and short stocks?']),
+    dict(key='backtest', tint='pink', icon='📈', title='Backtest', tag='1 year',
+         desc='How the picks did against the Dow.',
+         questions=['How did the long picks perform?', 'Did the short picks beat the Dow?',
+                    "Did the model's picks outperform the market?"]),
+    dict(key='portfolio', tint='yellow', icon='🗂️', title='Change the portfolio', tag='Action',
+         desc='Plain commands, handled without the LLM.',
+         questions=['Add TSLA and COST to my portfolio', 'Remove BA from my portfolio',
+                    'Reset my portfolio']),
+]
+
+
+def _gallery_head(g: dict) -> str:
+    return (f"<div><div class='feat-top'><span class='feat-icon'>{g['icon']}</span>"
+            f"<span class='feat-tag'>{ui.esc(g['tag'])}</span></div>"
+            f"<p class='q-title'>{ui.esc(g['title'])}</p><p class='q-desc'>{ui.esc(g['desc'])}</p></div>")
+
+
+def question_cards(on_pick):
+    """Welcome screen: six cards, one per kind of question, three clickable questions each."""
+    for row in (GALLERY[:3], GALLERY[3:]):
+        for col, g in zip(st.columns(3, gap='small'), row):
+            with col, st.container(key=f"qcard_{g['tint']}"):
+                st.markdown(_gallery_head(g), unsafe_allow_html=True)
+                for j, q in enumerate(g['questions']):
+                    st.button(q, key=f"q_{g['key']}_{j}", on_click=on_pick, args=(q,),
+                              icon=':material/arrow_outward:', width='stretch')
+
+
+def question_tabs(on_pick):
+    """Under a conversation: the same questions in a collapsed panel, ready for the next one."""
+    with st.expander('Questions to try', icon=':material/lightbulb:'):
+        for tab, g in zip(st.tabs([f"{g['icon']} {g['title']}" for g in GALLERY]), GALLERY):
+            with tab, st.container(key=f"qtab_{g['key']}", horizontal=True, gap='small'):
+                for j, q in enumerate(g['questions']):
+                    st.button(q, key=f"qx_{g['key']}_{j}", on_click=on_pick, args=(q,))

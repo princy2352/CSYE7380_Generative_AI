@@ -7,25 +7,12 @@ import streamlit as st
 
 import ui
 from chat_widgets import (detect_attachments, picks_performance, portfolio_command, pulse_cards,
-                          render_attachments, ticker_tape)
+                          question_cards, question_tabs, render_attachments, ticker_tape)
 from rag import EMBED_MODELS, GROQ_MODELS
 from state import (ENGINES, get_llm, get_model, get_rag, groq_key, groq_models, open_drill,
                    parse_tickers, save_chat, set_portfolio, ss)
 
-FEATURES = [
-    dict(tint='orange', tag='Ask', icon='📖', title="Ask about Lynch's rules",
-         desc='Tenbaggers, the six categories, when to sell.',
-         prompt="What are Peter Lynch's six stock categories?"),
-    dict(tint='purple', tag='Screen', icon='🎯', title='Long / Short picks',
-         desc='K-Means value-quality screen on your portfolio.',
-         prompt='Which stocks should I long?'),
-    dict(tint='green', tag='Research', icon='🔎', title='Two-minute drill',
-         desc='Ratios, Lynch checklist and story for one stock.',
-         prompt='Tell me about NVDA'),
-    dict(tint='blue', tag='Rank', icon='📊', title='Cheapest vs growth',
-         desc='Rank the portfolio by PEG, ROE, margins and more.',
-         prompt='Which stocks have the lowest PEG?'),
-]
+PAGE = 'views/chat.py'
 KIND_LABEL = {'book': 'Lynch books', 'qa': 'App guide', 'stock': 'Stock profile',
               'ranking': 'Ranking', 'picks': 'Model picks', 'method': 'Model method',
               'compare': 'Comparison', 'performance': 'Backtest'}
@@ -192,7 +179,7 @@ def engine_popover():
 # --------------------------------------------------------------------------- #
 # Page
 # --------------------------------------------------------------------------- #
-ui.page_header('Chat', right=engine_popover)
+ui.page_header('Chat', right=engine_popover, page=PAGE)
 model = get_model()
 
 files = ss.pop('pending_files', None)
@@ -237,14 +224,9 @@ if not ss.messages:
         st.chat_input('Ask a question or attach a ticker list…', key='welcome_box',
                       accept_file=True, file_type=['csv', 'txt'],
                       on_submit=_on_submit, args=('welcome_box',))
-    st.space('medium')
-    for col, f in zip(st.columns(4, gap='small'), FEATURES):
-        with col, st.container(key=f"feat_{f['tint']}"):
-            st.markdown(f"<div class='feat-top'><span class='feat-icon'>{f['icon']}</span>"
-                        f"<span class='feat-tag'>{f['tag']}</span></div>"
-                        f"<p class='feat-title'>{f['title']}</p><p class='feat-desc'>{f['desc']}</p>",
-                        unsafe_allow_html=True)
-            st.button(f['title'], key=f"featbtn_{f['tint']}", on_click=_queue, args=(f['prompt'],))
+    st.markdown("<p class='pulse-head'>Questions to try <span>· click one to ask it</span></p>",
+                unsafe_allow_html=True)
+    question_cards(_queue)
     st.markdown("<p class='pulse-head'>Today in your portfolio</p>", unsafe_allow_html=True)
     cards = pulse_cards(model)
     for col, c in zip(st.columns(len(cards) or 1, gap='small'), cards):
@@ -271,3 +253,4 @@ else:
     if pending:
         render_user(len(ss.messages) - 1, prompt)
         answer(prompt, model)
+    question_tabs(_queue)

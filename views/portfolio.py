@@ -40,7 +40,7 @@ def _on_upload():
                             "`symbol` column, or a list like `AAPL, MSFT, KO`).")
 
 
-ui.page_header('Portfolio')
+ui.page_header('Portfolio', page='views/portfolio.py')
 ui.page_head('Your portfolio',
              'The Dow Jones 30 is the default. Add any Yahoo Finance ticker, remove stocks with ×, '
              'or upload a CSV. Every page (chat, dashboard, Long/Short screen and backtests) uses '
@@ -107,7 +107,7 @@ with c2, ui.card('cats', "Lynch's six categories", 'From earnings growth. Lynch:
     ui.chart(fig, key='pf_donut')
 
 with ui.card('holdings', 'Holdings', 'Lynch category comes from earnings growth; the signal from '
-             'the K-Means screen on the Analytics page.'):
+             'the K-Means screen on the Long / Short page.'):
     t = pd.DataFrame({
         'Company': data['name'], 'Lynch category': data['lynchCategory'],
         'Signal': res['signal'], 'Price': data['currentPrice'],
@@ -124,3 +124,5 @@ with ui.card('holdings', 'Holdings', 'Lynch category comes from earnings growth;
                        'P/E': st.column_config.NumberColumn(format='%.1f'),
                        'PEG': st.column_config.NumberColumn(format='%.2f'),
                        'Div. yield': st.column_config.NumberColumn(format='%.2f%%')})
+
+ui.next_up('views/portfolio.py')

@@ -1,7 +1,6 @@
 """🔎 Stock drill: Lynch's "two-minute drill" for one stock (Part II, fundamentals for a decision)."""
 from __future__ import annotations
 
-import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
@@ -29,7 +28,7 @@ def _fmt(v, kind: str) -> str:
             'usd': f"${v:,.2f}", 'bn': f"${v / 1e9:,.0f}B"}[kind]
 
 
-ui.page_header('Stock drill')
+ui.page_header('Stock drill', page='views/stock.py')
 model = get_model()
 data, res = model.data, model.res
 tickers = list(data.index)
@@ -172,3 +171,5 @@ with ui.card('drill_ask', f'Ask Lynch about {t}',
         for i, (icon, label, prompt) in enumerate(asks):
             if st.button(label, icon=icon, key=f'drill_ask_{i}'):
                 ask_in_chat(prompt)
+
+ui.next_up('views/stock.py')

@@ -13,6 +13,7 @@ warnings.filterwarnings('ignore', category=DeprecationWarning)
 st.set_page_config(page_title='Lynch Advisor · The Peter Lynch Approach', page_icon='assets/mark.svg',
                    layout='wide', initial_sidebar_state='expanded')
 
+import agenda  # noqa: E402
 import history_store as hs  # noqa: E402
 import ui  # noqa: E402
 from state import init_state, open_chat, portfolio_label, ss  # noqa: E402
@@ -21,15 +22,15 @@ init_state()
 ui.inject_css()
 st.logo('assets/logo.svg', size='large', icon_image='assets/mark.svg')
 
-PAGES = [
-    st.Page('views/chat.py', title='Chat with Lynch', icon=':material/chat_bubble:', default=True),
-    st.Page('views/portfolio.py', title='Portfolio', icon=':material/folder_open:'),
-    st.Page('views/analytics.py', title='Analytics', icon=':material/monitoring:'),
-    st.Page('views/stock.py', title='Stock drill', icon=':material/query_stats:'),
-    st.Page('views/history.py', title='History', icon=':material/history:'),
-    st.Page('views/about.py', title='About', icon=':material/info:'),
-]
-page = st.navigation(PAGES, position='sidebar')
+def _page(path: str) -> st.Page:
+    title, icon = agenda.PAGES[path]
+    return st.Page(path, title=title, icon=icon, default=path == agenda.ORDER[0])
+
+
+# Sidebar sections follow the presentation: one section per presenter, then "More".
+NAV = {agenda.section_label(s): [_page(p) for p in s['pages']] for s in agenda.SEGMENTS}
+NAV['More'] = [_page(p) for p in agenda.MORE]
+page = st.navigation(NAV, position='sidebar', expanded=True)
 
 # --------------------------------------------------------------------------- #
 # Sidebar below the navigation: search + recent chats + portfolio summary
@@ -44,9 +45,13 @@ with st.sidebar:
             st.markdown("<div class='sb-date' style='font-style:italic;font-weight:500'>"
                         + ('No matches' if query else 'No conversations yet') + "</div>",
                         unsafe_allow_html=True)
-        for group, items in hs.grouped(chats)[:3]:
+        left = 5                                     # keep the sidebar short; History has the rest
+        for group, items in hs.grouped(chats):
+            if left <= 0:
+                break
             st.markdown(f"<div class='sb-date'>{group}</div>", unsafe_allow_html=True)
-            for c in items[:6]:
+            for c in items[:left]:
+                left -= 1
                 if st.button(c['title'], key=f"hist_{c['id']}", width='stretch'):
                     if open_chat(c['id']):
                         st.switch_page('views/chat.py')
