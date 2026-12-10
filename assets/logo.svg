@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="36" viewBox="0 0 150 36" fill="none">
+  <rect x="0" y="2" width="32" height="32" rx="9" fill="#FF5832"/>
+  <polyline points="6,25 12,18 17,21 25,10" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <polyline points="20,10 25,10 25,15" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <text x="42" y="26" font-family="Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="900" letter-spacing="0.5" fill="#0B0B0D">LYNCH</text>
+</svg>

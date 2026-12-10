@@ -221,3 +221,26 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------
+# PeterLynch_App — project-specific
+# ---------------------------------------------------------------
+
+# Caches built on first run (safe to delete)
+knowledge/.cache/
+knowledge/.index/
+
+# Saved chats
+data/history/
+
+# Secrets: never commit your API key
+.streamlit/secrets.toml
+
+# OS / editor
+.DS_Store
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# Local tool config
+.claude/

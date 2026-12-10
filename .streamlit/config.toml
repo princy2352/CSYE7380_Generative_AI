@@ -1,0 +1,30 @@
+# Light "FLUX"-style theme (white surfaces, near-black text, orange accent, Inter)
+[theme]
+base = "light"
+primaryColor = "#FF5832"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F7F7F8"
+textColor = "#0B0B0D"
+borderColor = "#E6E6E8"
+linkColor = "#E84818"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap, sans-serif"
+codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap, monospace"
+headingFontWeights = [800, 700, 700, 600, 600, 600]
+baseFontSize = 14
+baseRadius = "12px"
+showWidgetBorder = true
+showSidebarBorder = true
+chartCategoricalColors = ["#FF5832", "#2F9E56", "#D14444", "#6C5CE7", "#3B82C4", "#E08A2C", "#8F8F97"]
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F7F7F8"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+runOnSave = false
