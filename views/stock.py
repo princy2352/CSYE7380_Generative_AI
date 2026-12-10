@@ -28,7 +28,7 @@ def _fmt(v, kind: str) -> str:
             'usd': f"${v:,.2f}", 'bn': f"${v / 1e9:,.0f}B"}[kind]
 
 
-ui.page_header('Stock drill', page='views/stock.py')
+ui.page_header('Stock drill')
 model = get_model()
 data, res = model.data, model.res
 tickers = list(data.index)

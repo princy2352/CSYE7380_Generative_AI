@@ -51,7 +51,7 @@ def _use_example():
     ss.rag_probe = ss.rag_example
 
 
-ui.page_header('How the chat-bot works', page=PAGE)
+ui.page_header('How the chat-bot works')
 ui.page_head('How the chat-bot works',
              'Part I of the brief: a chat-bot trained on our own data. We use retrieval-augmented '
              'generation (RAG) with LangChain: find the most relevant Q&amp;A pairs first, then let '

@@ -63,8 +63,8 @@ The sidebar is grouped by speaker (see [Presenting](#presenting)).
 | **About & team** | Under *More*, not part of the walkthrough: how the app works in writing, the tech stack, the team and the disclaimer. |
 
 ## Presenting
-The sidebar is grouped into one section per speaker. Each page header shows the speaker's name
-and topic, and an **Up next** card at the bottom of each page hands over to the next page.
+The sidebar is grouped into one section per speaker, and an **Up next** card at the bottom of
+each page hands over to the next page.
 
 | Speaker | Topic | Pages | What to show |
 |---|---|---|---|
@@ -216,7 +216,7 @@ cluster on all fundamentals, or switch back to the notebook's rule.
 | `agenda.py` | The presentation plan: speakers, their topics and pages, page order, sidebar sections |
 | `views/` | One file per page: `overview.py`, `chat.py`, `how_it_works.py`, `portfolio.py`, `fundamentals.py`, `long_short.py`, `backtests.py`, `stock.py` (Stock drill), `history.py`, `about.py` |
 | `chat_widgets.py` | Live cards in chat answers, portfolio commands, the question gallery, ticker tape and "today in your portfolio" cards |
-| `ui.py` | Shared UI pieces: page header with speaker tag, *Up next* card, cards, stat tiles, chips, Plotly theme |
+| `ui.py` | Shared UI pieces: page header, *Up next* card, cards, stat tiles, chips, Plotly theme |
 | `state.py` | Session defaults, cached data loading, clustering, RAG engine and LLM selection |
 | `rag.py` | LangChain RAG: documents, embeddings, FAISS store, `LynchRetriever`, Groq / FLAN-T5, prompts, evaluation |
 | `lynch_core.py` | Yahoo fundamentals, Lynch metrics, the Lynch checklist, K-Means clustering with auto-k and the PEG tie-break |

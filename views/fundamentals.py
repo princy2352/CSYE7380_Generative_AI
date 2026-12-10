@@ -15,8 +15,7 @@ SC = ui.SIGNAL_COLORS
 model = ui.model_page('Fundamentals', 'Financial dashboard',
                       "Key ratios from Yahoo Finance's <code>financial_data</code> (the notebook's "
                       "<code>fin_data_df</code>), plus the Lynch metrics: PEG, dividend-adjusted PEG, FCF yield "
-                      "and net cash.",
-                      page=PAGE)
+                      "and net cash.")
 data, clus, res = model.data, model.clus, model.res
 
 

@@ -16,8 +16,7 @@ SC = ui.SIGNAL_COLORS
 
 model = ui.model_page('Backtest', 'Backtest',
                       "Test the Long/Short picks as equal-weight portfolios against a benchmark, or "
-                "a moving-average crossover on one stock.",
-                      page=PAGE)
+                "a moving-average crossover on one stock.")
 data, clus, res = model.data, model.clus, model.res
 
 

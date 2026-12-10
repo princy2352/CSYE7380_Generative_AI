@@ -14,8 +14,7 @@ SC = ui.SIGNAL_COLORS
 
 model = ui.model_page('Long / Short', 'Long / Short screen',
                       "K-Means clustering on value and quality, starting from the course notebook. "
-                      "The best cluster is the Long shortlist, the weakest the Short shortlist.",
-                      page=PAGE)
+                      "The best cluster is the Long shortlist, the weakest the Short shortlist.")
 data, clus, res = model.data, model.clus, model.res
 
 

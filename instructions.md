@@ -298,7 +298,7 @@ The analysis itself is unchanged; pages were split or added so each speaker has 
   same questions sit in a *Questions to try* panel.
 - **How the chat-bot works:** the RAG pipeline, *Try the retriever*, the three engines, and the
   evaluation moved here from About.
-- **Every page** shows the speaker's name and topic in the header and ends with an **Up next** card.
+- **Every page** ends with an **Up next** card that names the next speaker.
 
 ## 8. How you'll run it
 

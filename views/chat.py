@@ -179,7 +179,7 @@ def engine_popover():
 # --------------------------------------------------------------------------- #
 # Page
 # --------------------------------------------------------------------------- #
-ui.page_header('Chat', right=engine_popover, page=PAGE)
+ui.page_header('Chat', right=engine_popover)
 model = get_model()
 
 files = ss.pop('pending_files', None)

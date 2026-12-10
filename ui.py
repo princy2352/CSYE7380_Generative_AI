@@ -56,21 +56,11 @@ def esc(s) -> str:
     return html.escape(str(s))
 
 
-def _segment_tag(page: str | None) -> str:
-    """Speaker tag next to the page title: their initials, the section topic and their name."""
-    from agenda import initials, segment_of
-    s = segment_of(page) if page else None
-    if not s:
-        return ''
-    return (f"<span class='seg-tag {s['tint']}'><span class='seg-av'>{initials(s['who'])}</span>"
-            f"{esc(s['title'])}<span class='seg-who'>{esc(s['who'])}</span></span>")
-
-
-def page_header(title: str, right=None, page: str | None = None):
-    """Top bar: page title (+ speaker tag) on the left, optional controls + '＋ New Chat' on the right."""
+def page_header(title: str, right=None):
+    """Top bar: page title on the left, optional controls + '＋ New Chat' on the right."""
     from state import new_chat
     with st.container(horizontal=True, key='page_header', vertical_alignment='center'):
-        st.markdown(f"<p class='page-title'>{esc(title.upper())}{_segment_tag(page)}</p>",
+        st.markdown(f"<p class='page-title'>{esc(title.upper())}</p>",
                     unsafe_allow_html=True)
         st.space('stretch')
         if right:
@@ -85,10 +75,10 @@ def page_head(title: str, intro: str = ''):
                 + (f"<p>{intro}</p>" if intro else '') + "</div>", unsafe_allow_html=True)
 
 
-def model_page(title: str, heading: str, intro: str, page: str):
+def model_page(title: str, heading: str, intro: str):
     """Header for the pages built on the clustered market data; returns the model."""
     from state import get_model
-    page_header(title, page=page)
+    page_header(title)
     page_head(heading, intro)
     model = get_model()
     if model.failed:

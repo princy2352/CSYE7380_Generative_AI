@@ -40,7 +40,7 @@ def _on_upload():
                             "`symbol` column, or a list like `AAPL, MSFT, KO`).")
 
 
-ui.page_header('Portfolio', page='views/portfolio.py')
+ui.page_header('Portfolio')
 ui.page_head('Your portfolio',
              'The Dow Jones 30 is the default. Add any Yahoo Finance ticker, remove stocks with ×, '
              'or upload a CSV. Every page (chat, dashboard, Long/Short screen and backtests) uses '

@@ -54,7 +54,7 @@ def _flow_html() -> str:
     return "<div class='flow'>" + ''.join(rows) + "</div>"
 
 
-ui.page_header('Overview', page=PAGE)
+ui.page_header('Overview')
 model = get_model()
 rag = get_rag(ss.embed_model)
 
@@ -67,8 +67,8 @@ st.markdown(
     "<div class='ov-hero'>"
     f"<div class='ov-mark'>{ui.svg('mark.svg')}</div>"
     "<p class='ov-kicker'>Final project · GenAI for trading</p>"
-    "<h1 class='ov-title'>Invest like <span class='grad'>Peter Lynch</span>, with a chat-bot "
-    "that shows its sources.</h1>"
+    "<h1 class='ov-title'>Ask <span class='grad'>Peter Lynch</span>, then test his ideas "
+    "on real stocks.</h1>"
     "<p class='ov-sub'>Lynch Advisor answers questions from our own 2,000 Q&amp;A pairs on "
     "Lynch's books (Part I), and connects them to live stock tools: choose stocks, read their "
     "fundamentals, screen them Long or Short with K-Means and backtest the picks (Part II).</p>"
