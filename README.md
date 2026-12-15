@@ -47,7 +47,6 @@ Get a free key at [console.groq.com](https://console.groq.com) and do one of the
 The key is never written into the code. Without a key the app starts on the local FLAN-T5 engine.
 
 ## Pages
-The sidebar is grouped by speaker (see [Presenting](#presenting)).
 
 | Page | What it does |
 |---|---|
@@ -62,19 +61,7 @@ The sidebar is grouped by speaker (see [Presenting](#presenting)).
 | **History** | Every chat is saved in `data/history/` on this computer, and you can search, reopen or delete it. The sidebar also lists the five most recent chats. |
 | **About & team** | Under *More*, not part of the walkthrough: how the app works in writing, the tech stack, the team and the disclaimer. |
 
-## Presenting
-The sidebar is grouped into one section per speaker, and an **Up next** card at the bottom of
-each page hands over to the next page.
 
-| Speaker | Topic | Pages | What to show |
-|---|---|---|---|
-| Priyesh Modi | Overview | Overview | The brief and how we met it, how Part I and Part II fit together, the team |
-| Princy Patel | The chat-bot | Chat with Lynch, How the chat-bot works | The question gallery live (one question from each card), then the RAG pipeline, *Try the retriever*, the three engines and *Run evaluation* |
-| Prajwal Prakash | Stocks & fundamentals | Portfolio, Fundamentals | The Dow 30 default, adding/removing stocks, treemap and categories, then the ratio table and heatmap |
-| Rajatkumar Puli | Long / Short strategy | Long / Short screen | The value-quality scatter, auto-k by silhouette, the PEG tie-break, notebook vs improved *Model settings* |
-| Jingyao Yuan | Backtest & stock drill | Backtest, Stock drill | Long vs Short vs DIA and the SMA contrast, then a two-minute drill and Lynch checklist on one stock |
-
-Names, topics and the page order live in `SEGMENTS` in `agenda.py`.
 
 ## Part II inside the chat
 The guidelines ask to integrate the investment strategies into the chat-bot UI, so answers carry
